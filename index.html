@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarePoint Patient Management</title>
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f0fdfa;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at top left, #ccfbf1 0, transparent 40%), var(--bg);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f766e, #0d9488 55%, #14b8a6);
+      color: #fff;
+      padding: 22px 24px;
+      box-shadow: 0 4px 20px rgba(13, 148, 136, .25);
+    }
+    .brand { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255, 255, 255, .18);
+      display: grid; place-items: center;
+      font-size: 26px; font-weight: 700;
+    }
+    .brand h1 { margin: 0; font-size: 24px; letter-spacing: .3px; }
+    .brand p { margin: 2px 0 0; font-size: 13px; opacity: .85; }
+
+    main { max-width: 1040px; margin: 28px auto; padding: 0 16px; display: grid; gap: 24px; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 30px rgba(15, 23, 42, .06);
+      border: 1px solid #f1f5f9;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    h2 { margin: 0; font-size: 18px; }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: #ccfbf1; color: var(--primary-dark);
+    }
+
+    /* Form */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 18px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, .18);
+    }
+    textarea { resize: vertical; }
+    .full { grid-column: 1 / -1; }
+
+    /* Buttons */
+    button { font: inherit; border: 0; cursor: pointer; transition: transform .1s, background .15s, opacity .15s; }
+    button:active { transform: scale(.98); }
+    .save {
+      margin-top: 20px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 12px 26px;
+      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, .3);
+    }
+    .save:hover { filter: brightness(1.05); }
+    .save:disabled { opacity: .6; cursor: wait; box-shadow: none; }
+    .delete {
+      background: #fef2f2; color: var(--danger);
+      padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    }
+    .delete:hover { background: #fee2e2; }
+
+    .msg { margin-top: 14px; font-size: 14px; min-height: 20px; font-weight: 500; }
+    .ok { color: var(--success); }
+    .err { color: var(--danger); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left; padding: 12px 14px;
+      background: #f8fafc; color: #475569;
+      font-size: 12px; text-transform: uppercase; letter-spacing: .5px;
+      border-bottom: 1px solid var(--line);
+    }
+    td { padding: 13px 14px; border-bottom: 1px solid #f1f5f9; }
+    tbody tr:hover { background: #f8fffe; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.empty { text-align: center; color: var(--muted); padding: 30px; }
+    .name { font-weight: 600; }
+    .blood {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: #fee2e2; color: #b91c1c; font-size: 12px; font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .brand h1 { font-size: 20px; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">+</div>
+      <div>
+        <h1>CarePoint</h1>
+        <p>Patient Management</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <h2>Add patient</h2>
+        <span class="badge">New record</span>
+      </div>
+      <form id="patient-form">
+        <div class="grid">
+          <div><label for="name">Full name *</label><input id="name" name="name" required /></div>
+          <div><label for="dateOfBirth">Date of birth</label><input id="dateOfBirth" name="dateOfBirth" type="date" /></div>
+          <div><label for="gender">Gender</label>
+            <select id="gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div><label for="bloodGroup">Blood group</label>
+            <select id="bloodGroup" name="bloodGroup"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div><label for="phone">Phone</label><input id="phone" name="phone" /></div>
+          <div><label for="email">Email</label><input id="email" name="email" type="email" /></div>
+          <div class="full"><label for="address">Address</label><textarea id="address" name="address" rows="2"></textarea></div>
+        </div>
+        <button class="save" type="submit" id="save-btn">Save patient</button>
+        <div id="msg" class="msg"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Saved patients</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Date of birth</th><th>Gender</th><th>Blood group</th><th>Phone</th><th>Email</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
+
+    function showMsg(text, ok) {
+      $('msg').textContent = text;
+      $('msg').className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options });
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+      return data;
+    }
+
+    async function loadPatients() {
+      try {
+        const patients = await api('/api/patients');
+        $('rows').innerHTML = patients.length
+          ? patients.map(p => `<tr>
+              <td class="name">${esc(p.name)}</td><td>${esc(p.dateOfBirth)}</td><td>${esc(p.gender)}</td>
+              <td>${p.bloodGroup ? `<span class="blood">${esc(p.bloodGroup)}</span>` : ''}</td>
+              <td>${esc(p.phone)}</td><td>${esc(p.email)}</td>
+              <td><button class="delete" onclick="removePatient(${Number(p.id)})">Delete</button></td>
+            </tr>`).join('')
+          : '<tr><td colspan="7" class="empty">No patients saved yet.</td></tr>';
+      } catch (e) {
+        $('rows').innerHTML = `<tr><td colspan="7" class="empty err">Could not load patients: ${esc(e.message)}</td></tr>`;
+      }
+    }
+
+    $('patient-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      $('save-btn').disabled = true;
+      try {
+        const result = await api('/api/patients', { method: 'POST', body: JSON.stringify(body) });
+        showMsg(result.message || 'Patient saved.', true);
+        e.target.reset();
+        await loadPatients();
+      } catch (err) {
+        showMsg('Save failed: ' + err.message, false);
+      } finally {
+        $('save-btn').disabled = false;
+      }
+    });
+
+    async function removePatient(id) {
+      if (!confirm('Delete this patient?')) return;
+      try {
+        await api('/api/patients/' + id, { method: 'DELETE' });
+        showMsg('Patient deleted.', true);
+        await loadPatients();
+      } catch (err) {
+        showMsg('Delete failed: ' + err.message, false);
+      }
+    }
+    window.removePatient = removePatient;
+
+    loadPatients();
+  </script>
+</body>
+</html>
